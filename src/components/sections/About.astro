@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets'
+import { ABOUT_IMAGE } from '@/data/site'
+---
+
+<section id="team">
+  <div class="container grid">
+    <div>
+      <p class="eyebrow">Про команду</p>
+      <h2 class="lg">Швидкість має значення. Партнерство — теж.</h2>
+      <p class="muted lead">
+        KartingX — команда, що показує, як спорт, локальна спільнота та бізнес можуть зростати разом.
+      </p>
+    </div>
+    <Image src={ABOUT_IMAGE} alt="Команда KartingX перед стартом" width={960} format="webp" loading="lazy" sizes="(max-width: 1024px) 100vw, 50vw" />
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .lead {
+    max-width: 36rem;
+    font-size: 1.125rem;
+  }
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  @media (min-width: 1024px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

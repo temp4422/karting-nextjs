@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+.git
+.github
+.agents
+.env*
+.DS_Store
+*.md
+npm-debug.log*

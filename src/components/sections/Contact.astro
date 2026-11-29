@@ -1,0 +1,39 @@
+---
+import { SITE } from '@/data/site'
+---
+
+<section id="contact">
+  <div class="container grid">
+    <div>
+      <p class="eyebrow">Звʼязок</p>
+      <h2>Поговорімо про наступне коло</h2>
+    </div>
+    <div class="info">
+      <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <a class="link" href={`tel:${SITE.phone}`}>{SITE.phoneLabel}</a>
+      <p class="muted small">Концепт-проєкт</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 2rem;
+  }
+  .info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 1.125rem;
+  }
+  .small {
+    font-size: 0.875rem;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

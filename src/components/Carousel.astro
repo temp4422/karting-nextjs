@@ -1,0 +1,195 @@
+---
+interface Props {
+  label: string
+  loop?: boolean
+  autoplayMs?: number
+  class?: string
+}
+const { label, loop = false, autoplayMs = 0, class: className = '' } = Astro.props
+---
+
+<div
+  class:list={['carousel', className]}
+  data-loop={loop}
+  data-autoplay={autoplayMs}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  tabindex="0"
+>
+  <div class="viewport">
+    <div class="track"><slot /></div>
+  </div>
+  <button type="button" class="nav prev" aria-label="Назад">‹</button>
+  <button type="button" class="nav next" aria-label="Вперед">›</button>
+</div>
+
+<style>
+  .carousel {
+    --per-view: 1;
+    position: relative;
+  }
+  .viewport {
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .track {
+    display: flex;
+    transition: transform 400ms ease;
+  }
+  .track.dragging {
+    transition: none;
+  }
+  .track > :global(*) {
+    flex: 0 0 calc(100% / var(--per-view));
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  .nav {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .nav:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .prev {
+    left: -0.75rem;
+  }
+  .next {
+    right: -0.75rem;
+  }
+  .gallery {
+    --per-view: 1;
+  }
+  @media (min-width: 768px) {
+    .gallery {
+      --per-view: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .gallery {
+      --per-view: 3;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.carousel').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.track')!
+    const prev = root.querySelector<HTMLButtonElement>('.prev')!
+    const next = root.querySelector<HTMLButtonElement>('.next')!
+    const loop = root.dataset.loop === 'true'
+    const autoplay = Number(root.dataset.autoplay) || 0
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const originals = Array.from(track.children) as HTMLElement[]
+    const count = originals.length
+    let perView = 1
+    let index = 0
+    let clones = 0
+
+    const readPerView = () =>
+      Math.max(1, parseInt(getComputedStyle(root).getPropertyValue('--per-view')) || 1)
+
+    const build = () => {
+      track.querySelectorAll('[data-clone]').forEach((n) => n.remove())
+      clones = 0
+      if (loop && count > perView) {
+        clones = perView
+        originals.slice(-clones).forEach((n) => {
+          const c = n.cloneNode(true) as HTMLElement
+          c.dataset.clone = ''
+          c.setAttribute('aria-hidden', 'true')
+          track.prepend(c)
+        })
+        originals.slice(0, clones).forEach((n) => {
+          const c = n.cloneNode(true) as HTMLElement
+          c.dataset.clone = ''
+          c.setAttribute('aria-hidden', 'true')
+          track.append(c)
+        })
+      }
+    }
+
+    const maxIndex = () => Math.max(0, count - perView)
+
+    const render = (animate = true) => {
+      track.classList.toggle('dragging', !animate)
+      track.style.transform = `translateX(${(-(index + clones) * 100) / perView}%)`
+      if (!loop) {
+        prev.disabled = index <= 0
+        next.disabled = index >= maxIndex()
+      }
+    }
+
+    const go = (delta: number) => {
+      if (loop && clones) {
+        index += delta
+        render()
+        if (index < 0 || index >= count) {
+          const wrapped = (index + count) % count
+          track.addEventListener(
+            'transitionend',
+            () => {
+              index = wrapped
+              render(false)
+            },
+            { once: true },
+          )
+        }
+      } else {
+        index = Math.min(maxIndex(), Math.max(0, index + delta))
+        render()
+      }
+    }
+
+    const setup = () => {
+      perView = readPerView()
+      build()
+      index = Math.min(index, loop ? count - 1 : maxIndex())
+      render(false)
+    }
+    setup()
+    new ResizeObserver(() => {
+      const pv = readPerView()
+      if (pv !== perView) setup()
+    }).observe(root)
+
+    prev.addEventListener('click', () => go(-1))
+    next.addEventListener('click', () => go(1))
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(-1)
+      if (e.key === 'ArrowRight') go(1)
+    })
+
+    let startX: number | null = null
+    root.addEventListener('pointerdown', (e) => (startX = e.clientX))
+    root.addEventListener('pointerup', (e) => {
+      if (startX === null) return
+      const dx = e.clientX - startX
+      startX = null
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+    })
+    root.addEventListener('pointercancel', () => (startX = null))
+
+    if (autoplay && !reduced) {
+      let paused = false
+      root.addEventListener('mouseenter', () => (paused = true))
+      root.addEventListener('mouseleave', () => (paused = false))
+      root.addEventListener('focusin', () => (paused = true))
+      root.addEventListener('focusout', () => (paused = false))
+      setInterval(() => {
+        if (!paused && !document.hidden) go(1)
+      }, autoplay)
+    }
+  })
+</script>
