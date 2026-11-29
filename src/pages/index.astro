@@ -67,10 +67,12 @@ const gallery = [
       <Image
         src={kartTeamMono}
         alt="Команда KartingX перед стартом"
-        width={960}
+        width={768}
+        height={432}
+        widths={[480, 768]}
+        sizes="(min-width: 1024px) 476px, (min-width: 640px) calc(100vw - 6rem), calc(100vw - 3rem)"
         format="webp"
         loading="lazy"
-        sizes="(max-width: 1024px) 100vw, 50vw"
       />
     </div>
   </section>
