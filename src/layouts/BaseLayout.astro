@@ -1,16 +1,22 @@
 ---
 import { getImage } from 'astro:assets'
-import '@/styles/global.css'
-import { SITE, HERO_IMAGE } from '@/data/site'
+import '../styles/global.css'
+import heroImg from '../assets/images/gallery/kart-racer.jpeg'
 
 interface Props {
   title?: string
   description?: string
   noindex?: boolean
 }
-const { title = SITE.title, description = SITE.description, noindex = false } = Astro.props
+
+const {
+  title = 'KartingX — партнерство, яке рухається вперед',
+  description = 'KartingX — картингова команда, що поєднує спорт, локальну спільноту та бізнес. Станьте партнером команди, за якою стежать.',
+  noindex = false,
+} = Astro.props
+
 const canonical = new URL(Astro.url.pathname, Astro.site)
-const og = await getImage({ src: HERO_IMAGE, format: 'jpeg', width: 1200, height: 630, fit: 'cover', quality: 80 })
+const og = await getImage({ src: heroImg, format: 'jpeg', width: 1200, height: 630, fit: 'cover', quality: 80 })
 const ogUrl = new URL(og.src, Astro.site).href
 ---
 
@@ -21,7 +27,7 @@ const ogUrl = new URL(og.src, Astro.site).href
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="keywords" content={SITE.keywords} />
+    <meta name="keywords" content="картинг, kartingX, гонки, моторспорт, спонсорство, партнерство" />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical.href} />
@@ -41,53 +47,14 @@ const ogUrl = new URL(og.src, Astro.site).href
     <header>
       <nav class="container" aria-label="Основна навігація">
         <a href="/" class="brand">KARTING<span>X</span></a>
-        <div class="links">
-          {SITE.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+        <div class="nav-links">
+          <a href="/#team">Команда</a>
+          <a href="/#drivers">Гонщики</a>
+          <a href="/#sponsors">Партнерство</a>
         </div>
-        <a href="#sponsors" class="btn btn-sm">Стати партнером</a>
+        <a href="/#sponsors" class="btn btn-sm">Стати партнером</a>
       </nav>
     </header>
     <main><slot /></main>
   </body>
 </html>
-
-<style>
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 1px solid var(--border);
-    background: rgb(255 255 255 / 0.95);
-    backdrop-filter: blur(8px);
-  }
-  nav {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 1rem;
-  }
-  .brand {
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-  }
-  .brand span {
-    color: var(--primary);
-  }
-  .links {
-    display: none;
-    gap: 1.5rem;
-    font-size: 0.875rem;
-  }
-  .links a {
-    text-decoration: none;
-  }
-  .links a:hover {
-    color: var(--primary);
-  }
-  @media (min-width: 640px) {
-    .links {
-      display: flex;
-    }
-  }
-</style>

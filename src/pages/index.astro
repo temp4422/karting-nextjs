@@ -1,20 +1,216 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import Hero from '@/components/sections/Hero.astro'
-import About from '@/components/sections/About.astro'
-import Drivers from '@/components/sections/Drivers.astro'
-import UpcomingEvents from '@/components/sections/UpcomingEvents.astro'
-import Gallery from '@/components/sections/Gallery.astro'
-import Sponsors from '@/components/sections/Sponsors.astro'
-import Contact from '@/components/sections/Contact.astro'
+import { Image } from 'astro:assets'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import driverImg from '../assets/images/driver.jpeg'
+import heroMod1 from '../assets/images/gallery/hero_mod1.jpg'
+import kartRacer from '../assets/images/gallery/kart-racer.jpeg'
+import racer from '../assets/images/gallery/racer.jpeg'
+import kartTeamMono from '../assets/images/gallery/kart-team-mono.jpg'
+import team from '../assets/images/gallery/team.jpeg'
+import goKart from '../assets/images/gallery/go-kart.jpg'
+import kartRace from '../assets/images/gallery/kart-race.jpg'
+import kartRace2 from '../assets/images/gallery/kart-race-2.jpg'
+import paddock from '../assets/images/gallery/karting-paddock.jpg'
+import kartStart from '../assets/images/gallery/kart-start.jpg'
+
+const drivers = [
+  { name: 'Гонщик 01', className: 'Юніор', bio: 'Точна траєкторія та спокій під тиском.' },
+  { name: 'Гонщик 02', className: 'Сеньйор', bio: 'Атакує кожен поворот і читає гонку на кілька кіл уперед.' },
+  { name: 'Гонщик 03', className: 'Юніор', bio: 'Нова генерація, яка вже задає темп.' },
+]
+
+const gallery = [
+  { src: heroMod1, alt: 'Гонщик KartingX на трасі' },
+  { src: kartRacer, alt: 'Гонщик входить у поворот' },
+  { src: racer, alt: 'Картинг на гоночній трасі' },
+  { src: kartTeamMono, alt: 'Команда перед стартом' },
+  { src: team, alt: 'Командна робота в паддоку' },
+  { src: goKart, alt: 'Карт на гоночній трасі' },
+  { src: kartRace, alt: 'Гонщики змагаються на трасі' },
+  { src: kartRace2, alt: 'Гонщики змагаються на трасі' },
+  { src: paddock, alt: 'Карти команди в паддоку' },
+  { src: kartStart, alt: 'Старт картингової гонки' },
+]
 ---
 
 <BaseLayout>
-  <Hero />
-  <About />
-  <Drivers />
-  <UpcomingEvents />
-  <Gallery />
-  <Sponsors />
-  <Contact />
+  <section class="dark hero">
+    <Image
+      src={kartRacer}
+      alt="Гонщик KartingX на трасі"
+      width={1600}
+      format="webp"
+      loading="eager"
+      fetchpriority="high"
+      sizes="100vw"
+    />
+    <div class="container">
+      <p class="eyebrow">Концепт команди</p>
+      <h1>Партнерство, яке рухається вперед</h1>
+      <p class="lead">
+        Ми створюємо команду, за якою хочеться стежити: з характером на трасі, відкритістю поза нею та
+        зрозумілою цінністю для локального бізнесу.
+      </p>
+      <a class="btn" href="#sponsors">Переглянути можливості</a>
+    </div>
+  </section>
+
+  <section id="team">
+    <div class="container grid cols-2">
+      <div>
+        <p class="eyebrow">Про команду</p>
+        <h2 class="lg">Швидкість має значення. Партнерство — теж.</h2>
+        <p class="muted lead">
+          KartingX — команда, що показує, як спорт, локальна спільнота та бізнес можуть зростати разом.
+        </p>
+      </div>
+      <Image
+        src={kartTeamMono}
+        alt="Команда KartingX перед стартом"
+        width={960}
+        format="webp"
+        loading="lazy"
+        sizes="(max-width: 1024px) 100vw, 50vw"
+      />
+    </div>
+  </section>
+
+  <section id="drivers" class="band">
+    <div class="container">
+      <p class="eyebrow">Люди за кермом</p>
+      <h2>Знайомтесь із гонщиками</h2>
+      <div class="carousel drivers" role="region" aria-roledescription="carousel" aria-label="Гонщики">
+        <div class="track" tabindex="0">
+          {
+            drivers.map((d) => (
+              <article>
+                <Image src={driverImg} alt={`Портрет гонщика ${d.name}`} width={400} height={400} format="webp" loading="lazy" />
+                <div class="body">
+                  <p class="cls">{d.className}</p>
+                  <h3>{d.name}</h3>
+                  <p class="muted">{d.bio}</p>
+                </div>
+              </article>
+            ))
+          }
+        </div>
+        <button type="button" class="nav prev" aria-label="Назад">‹</button>
+        <button type="button" class="nav next" aria-label="Вперед">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="events">
+    <div class="container">
+      <p class="eyebrow">Календар</p>
+      <h2>Найближчі події</h2>
+      <div class="frame">
+        <iframe src="https://fau.ua/events/" title="Календар подій FAU" loading="lazy"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="container">
+      <p class="eyebrow">Поза трасою</p>
+      <h2>Моменти, які хочеться підтримати</h2>
+      <div
+        class="carousel gallery"
+        data-loop="true"
+        data-autoplay="4000"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Галерея"
+      >
+        <div class="track" tabindex="0">
+          {
+            gallery.map((g) => (
+              <div class="gallery-image">
+                <Image src={g.src} alt={g.alt} width={500} height={500} format="webp" loading="lazy" />
+              </div>
+            ))
+          }
+        </div>
+        <button type="button" class="nav prev" aria-label="Назад">‹</button>
+        <button type="button" class="nav next" aria-label="Вперед">›</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="sponsors" class="dark">
+    <div class="container grid cols-sponsors">
+      <div>
+        <p class="eyebrow">Партнерство</p>
+        <h2 class="lg">Станьте частиною команди, за якою стежать</h2>
+      </div>
+      <div>
+        <p class="lead">
+          Підтримайте концепт KartingX і отримайте помітну присутність у наших матеріалах, на подіях та
+          в локальній спільноті.
+        </p>
+        <a class="btn" href="#contact">Обговорити партнерство →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container grid cols-contact">
+      <div>
+        <p class="eyebrow">Звʼязок</p>
+        <h2>Поговорімо про наступне коло</h2>
+      </div>
+      <div class="info">
+        <a class="link" href="mailto:hello@kartingx.example">hello@kartingx.example</a>
+        <a class="link" href="tel:+380000000000">+38 (000) 000-00-00</a>
+        <p class="muted small">Концепт-проєкт</p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  // shortcut: loop rewinds to start/end instead of cloning slides; add clones if seamless infinite wrap is needed
+  document.querySelectorAll<HTMLElement>('.carousel').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('.track')!
+    const prev = root.querySelector<HTMLButtonElement>('.prev')!
+    const next = root.querySelector<HTMLButtonElement>('.next')!
+    const loop = root.dataset.loop === 'true'
+    const autoplay = Number(root.dataset.autoplay) || 0
+
+    const go = (dir: number) => {
+      const [a, b] = track.children
+      const step = a && b ? b.getBoundingClientRect().left - a.getBoundingClientRect().left : track.clientWidth
+      const max = track.scrollWidth - track.clientWidth
+      if (loop && dir > 0 && track.scrollLeft >= max - 2) track.scrollTo(0, 0)
+      else if (loop && dir < 0 && track.scrollLeft <= 2) track.scrollTo(max, 0)
+      else track.scrollBy(dir * step, 0)
+    }
+
+    const sync = () => {
+      if (loop) return
+      prev.disabled = track.scrollLeft <= 2
+      next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 2
+    }
+
+    sync()
+    track.addEventListener('scroll', sync, { passive: true })
+    prev.addEventListener('click', () => go(-1))
+    next.addEventListener('click', () => go(1))
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      go(e.key === 'ArrowRight' ? 1 : -1)
+    })
+
+    if (autoplay && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let paused = false
+      root.addEventListener('mouseenter', () => (paused = true))
+      root.addEventListener('mouseleave', () => (paused = false))
+      root.addEventListener('focusin', () => (paused = true))
+      root.addEventListener('focusout', () => (paused = false))
+      setInterval(() => {
+        if (!paused && !document.hidden) go(1)
+      }, autoplay)
+    }
+  })
+</script>
